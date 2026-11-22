@@ -1,0 +1,29 @@
+manifestVersion: 1
+id: watchtower
+category: developer-tools
+name: Watchtower
+version: "1.24.1"
+tagline: Automatically update running Docker containers
+description: >-
+  Watchtower (maintained by Nicholas Fedor) is a lightweight automation service
+  that monitors your running Docker containers and automatically updates them
+  whenever a newer image is pushed to the container registry.
+
+  It checks for updates every 30 minutes and updates all other images and
+  containers regardless of their configured tags (without requiring opt-in
+  labels), removing old orphaned images after each update.
+
+  This app does not inherit any port for displaying any web pages, and all
+  actions are performed automatically.
+developer: Nicholas Fedor
+website: https://watchtower.nickfedor.com/
+dependencies: []
+repo: https://github.com/nicholas-fedor/watchtower
+support: https://github.com/nicholas-fedor/watchtower/issues
+port: null
+gallery: []
+path: ""
+defaultPassword: ""
+releaseNotes: >-
+  Updated to nickfedor/watchtower (v1.24.1) with Docker API autonegotiation
+  for modern Docker engines and 30-minute automatic update polling.
