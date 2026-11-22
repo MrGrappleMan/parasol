@@ -1,5 +1,5 @@
 manifestVersion: 1
-id: kubestellar
+id: parasol-kubestellar-control-plane
 category: developer-tools
 name: KubeStellar
 version: "1.0.0"

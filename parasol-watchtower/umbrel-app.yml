@@ -1,5 +1,5 @@
 manifestVersion: 1
-id: watchtower
+id: parasol-watchtower
 category: developer-tools
 name: Watchtower
 version: "1.24.1"
