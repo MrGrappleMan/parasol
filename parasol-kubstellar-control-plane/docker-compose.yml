@@ -1,0 +1,74 @@
+version: "3.7"
+
+services:
+  k3s:
+    image: rancher/k3s:v1.31.4-k3s1
+    command:
+      - server
+      - --disable=traefik
+      - --write-kubeconfig-mode=644
+      - --tls-san=0.0.0.0
+    network_mode: host
+    privileged: true
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/data/k3s:/var/lib/rancher/k3s
+      - ${APP_DATA_DIR}/data/k3s-config:/etc/rancher/k3s
+
+  kubestellar-bootstrap:
+    image: alpine/k8s:1.31.4
+    network_mode: host
+    depends_on:
+      - k3s
+    restart: "no"
+    volumes:
+      - ${APP_DATA_DIR}/data/k3s-config:/etc/rancher/k3s:ro
+      - ${APP_DATA_DIR}/data/kubeconfig:/kubeconfig
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+        echo "Waiting for K3s API server..."
+        until kubectl get nodes >/dev/null 2>&1; do sleep 3; done
+
+        mkdir -p /kubeconfig
+        cp /etc/rancher/k3s/k3s.yaml /kubeconfig/config
+        chmod 644 /kubeconfig/config
+
+        if ! helm status kubestellar -n kubeflex-system >/dev/null 2>&1; then
+          echo "Installing ingress-nginx with SSL passthrough..."
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx || true
+          helm repo update
+          helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+            --namespace ingress-nginx --create-namespace \
+            --set controller.extraArgs.enable-ssl-passthrough="" \
+            --set controller.service.type=NodePort \
+            --wait
+
+          echo "Installing KubeStellar Core Chart (KubeFlex + ITS + WDS)..."
+          helm upgrade --install kubestellar oci://ghcr.io/kubestellar/kubestellar/core-chart \
+            --namespace kubeflex-system --create-namespace \
+            --set "kubeflex-operator.domain=localtest.me" \
+            --set "ITSes[0].name=its1" \
+            --set "WDSes[0].name=wds1" \
+            --wait --timeout 10m
+        fi
+        chmod -R 755 /kubeconfig
+
+  console:
+    image: ghcr.io/kubestellar/console:latest
+    network_mode: host
+    # Dedicated webpage served on port 8080 (backend API on 8081)
+    depends_on:
+      - k3s
+    restart: on-failure
+    environment:
+      PORT: "8080"
+      BACKEND_PORT: "8081"
+      DATABASE_PATH: /app/data/console.db
+      KUBECONFIG: /app/.kube/config
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ${APP_DATA_DIR}/data/console:/app/data
+      - ${APP_DATA_DIR}/data/kubeconfig:/app/.kube

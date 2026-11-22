@@ -1,0 +1,27 @@
+manifestVersion: 1
+id: kubestellar
+category: developer-tools
+name: KubeStellar
+version: "1.0.0"
+tagline: Multi-cluster Kubernetes control plane and web console
+description: >-
+  KubeStellar runs a self-hosted multi-cluster Kubernetes control plane on top
+  of umbrelOS, pairing an embedded K3s hosting cluster and KubeFlex core
+  components (Inventory and Transport Space + Workload Definition Space) with
+  the dedicated KubeStellar Console web interface.
+
+  All services run with host networking so the control plane and console have
+  clear, direct access to every other device and Kubernetes cluster on your
+  local network without NAT or bridge isolation.
+developer: KubeStellar
+website: https://kubestellar.io/
+dependencies: []
+repo: https://github.com/kubestellar/kubestellar
+support: https://github.com/kubestellar/kubestellar/issues
+port: 8080
+gallery: []
+path: ""
+defaultPassword: ""
+releaseNotes: >-
+  Initial umbrelOS package bundling the KubeStellar control plane (K3s +
+  KubeFlex core-chart) and KubeStellar Console web UI with host networking.
