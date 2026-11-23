@@ -2,19 +2,22 @@ manifestVersion: 1
 id: parasol-watchtower
 category: developer-tools
 name: Watchtower
-version: "1.24.1"
+version: "1.0"
 tagline: Automatically update running Docker containers
 description: >-
+  Note,
+  Avoid using this for actual apps. You should pin versions for them.
+  Pinning helps with issue reproducibility and complies with the official
+  updation mechanism, reducing per-user configuration drift.
+
   Watchtower (maintained by Nicholas Fedor) is a lightweight automation service
   that monitors your running Docker containers and automatically updates them
   whenever a newer image is pushed to the container registry.
 
   It checks for updates every 30 minutes and updates all other images and
-  containers regardless of their configured tags (without requiring opt-in
-  labels), removing old orphaned images after each update.
+  containers without requiring opt-in labels, removing old images.
 
-  This app does not inherit any port for displaying any web pages, and all
-  actions are performed automatically.
+  No dashboard is utilized and no configurability is present.
 developer: Nicholas Fedor
 website: https://watchtower.nickfedor.com/
 dependencies: []

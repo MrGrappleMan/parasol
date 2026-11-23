@@ -1,0 +1,73 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # The format here is: <app-id>_<docker-service-name>_1
+      APP_HOST: parasol-kubo_kubo_1
+      APP_PORT: 5001
+
+  kubo:
+    image: docker.io/ipfs/kubo:v0.43.1@sha256:b293923d66e490e70ced64df42ea7a6cf7eac2740e3fb29101df18070fa7be48
+    container_name: parasol-kubo_kubo_1
+    hostname: parasol-kubo_kubo_1
+    restart: unless-stopped
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    entrypoint:
+      - /sbin/tini
+      - -s
+      - --
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -eu
+
+        # Bind-mounted host directory ownership check
+        if [ "$$(stat -c '%u' "$${IPFS_PATH}")" != "$$(id -u ipfs)" ]; then
+          chown -R ipfs:users "$${IPFS_PATH}"
+        fi
+
+        # Initialize repository if config doesn't exist
+        if [ ! -f "$${IPFS_PATH}/config" ]; then
+          gosu ipfs ipfs init
+          # Bind API and Gateway to all interfaces inside container so app_proxy can reach it
+          gosu ipfs ipfs config Addresses.API /ip4/0.0.0.0/tcp/5001
+          gosu ipfs ipfs config Addresses.Gateway /ip4/0.0.0.0/tcp/8080
+        fi
+
+        # Disable defunct autoconf (conf.ipfs-mainnet.org was decommissioned)
+        gosu ipfs ipfs config --json AutoConf.Enabled false || true
+
+        # Ensure Swarm listens on all interfaces (TCP and QUIC)
+        gosu ipfs ipfs config --json Addresses.Swarm '["/ip4/0.0.0.0/tcp/4001", "/ip4/0.0.0.0/udp/4001/quic-v1", "/ip4/0.0.0.0/udp/4001/quic", "/ip6/::/tcp/4001", "/ip6/::/udp/4001/quic-v1", "/ip6/::/udp/4001/quic"]' || true
+
+        # Add default and fallback static IP bootstrap peers to guarantee initial connectivity
+        gosu ipfs ipfs bootstrap add --default || true
+        gosu ipfs ipfs bootstrap add /ip4/104.131.131.82/tcp/4001/p2p/QmaCpDMGvV2BGHeYERUEnRQAwe3N8SzbUtfsmvsqQLuvuJ || true
+        gosu ipfs ipfs bootstrap add /ip4/104.131.131.82/udp/4001/quic-v1/p2p/QmaCpDMGvV2BGHeYERUEnRQAwe3N8SzbUtfsmvsqQLuvuJ || true
+        gosu ipfs ipfs bootstrap add /ip4/104.236.179.241/tcp/4001/p2p/QmSoLPppuBt3R9tajfdmgnrNx03WURojEvSFbyAYddzAb6 || true
+        gosu ipfs ipfs bootstrap add /ip4/128.199.219.111/tcp/4001/p2p/QmSoLSafTMBsioekcx8W5CHuUvA7+hyMH9xVegzmbEuL7H || true
+        gosu ipfs ipfs bootstrap add /ip4/104.236.76.40/tcp/4001/p2p/QmSoLV4Bbm51jM9C4gDYZQ9Cy3U6aXMJDAbzgu2fzaDs64 || true
+        gosu ipfs ipfs bootstrap add /ip4/178.62.158.247/tcp/4001/p2p/QmSoLer265NRgSp2LA3dPaeykiS1J6DifTC88f5uVQKNAd || true
+
+        # Allow CORS for WebUI and reverse proxy
+        gosu ipfs ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["*"]'
+        gosu ipfs ipfs config --json API.HTTPHeaders.Access-Control-Allow-Methods '["GET", "POST", "PUT", "OPTIONS"]'
+        gosu ipfs ipfs config --json API.HTTPHeaders.Access-Control-Allow-Headers '["Authorization", "X-Requested-With", "Range", "User-Agent"]'
+
+        exec gosu ipfs ipfs daemon --migrate=true --agent-version-suffix=docker
+    ports:
+      - "4001:4001/tcp"
+      - "4001:4001/udp"
+      - "8395:8080/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data/ipfs:/data/ipfs
+    healthcheck:
+      test: ["CMD", "ipfs", "--api=/ip4/127.0.0.1/tcp/5001", "diag", "healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s

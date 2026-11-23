@@ -1,2 +1,2 @@
 id: "parasol" # ID for app store. Only alphabets ("a to z") and dashes ("-") allowed.
-name: "paraSol" # GUI display of the store to the user
+name: "paraSol" # String shown to user
