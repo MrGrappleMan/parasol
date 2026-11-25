@@ -20,7 +20,7 @@ services:
       - ${APP_DATA_DIR}/data/docker:/var/lib/docker
 
   cashpilot-ui:
-    image: drumsergio/cashpilot:2.3
+    image: drumsergio/cashpilot:2.10
     container_name: parasol-cashpilot_cashpilot-ui_1
     hostname: parasol-cashpilot_cashpilot-ui_1
     init: true
@@ -40,7 +40,7 @@ services:
       - ${APP_DATA_DIR}/data/fleet:/fleet
 
   cashpilot-worker:
-    image: drumsergio/cashpilot-worker:2.3
+    image: drumsergio/cashpilot-worker:2.10
     container_name: parasol-cashpilot_cashpilot-worker_1
     hostname: parasol-cashpilot_cashpilot-worker_1
     init: true
