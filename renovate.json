@@ -1,6 +1,41 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "$schema": "https://renovatebot.com",
   "extends": [
     "config:recommended"
+  ],
+  "docker-compose": {
+    "managerFilePatterns": [
+      "/(^|/)docker-compose\\.yml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update version field in umbrel-app.yml alongside Docker image updates",
+      "managerFilePatterns": [
+        "/(^|/)umbrel-app\\.yml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>.*?)\\s+depName=(?<depName>.*?)(?:\\s+versioning=(?<versioning>.*?))?\\s*\\nversion:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group updates per app folder so docker-compose.yml and umbrel-app.yml stay in sync",
+      "matchFileNames": [
+        "**/*"
+      ],
+      "groupName": "{{parentDir}}",
+      "groupSlug": "{{parentDir}}"
+    },
+    {
+      "description": "Disable digest pinning so umbrel-app.yml version tags stay clean",
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": false
+    }
   ]
 }
