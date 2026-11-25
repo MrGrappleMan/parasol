@@ -2,7 +2,7 @@ version: "3.7"
 
 services:
   k3s:
-    image: rancher/k3s:v1.31.4-k3s1
+    image: rancher/k3s:v1.37.2-k3s1
     command:
       - server
       - --disable=traefik
@@ -16,7 +16,7 @@ services:
       - ${APP_DATA_DIR}/data/k3s-config:/etc/rancher/k3s
 
   kubestellar-bootstrap:
-    image: alpine/k8s:1.31.4
+    image: alpine/k8s:1.37.2
     network_mode: host
     depends_on:
       - k3s
