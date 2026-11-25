@@ -9,7 +9,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   dind:
-    image: docker:27-dind
+    image: docker:29-dind
     container_name: parasol-cashpilot_dind_1
     hostname: parasol-cashpilot_dind_1
     privileged: true
