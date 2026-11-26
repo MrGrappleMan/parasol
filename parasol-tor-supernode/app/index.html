@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anti-Censorship Utility</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #000000;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 24px;
+        font-weight: 600;
+      }
+      p.subtitle {
+        margin: 0 0 24px 0;
+        color: #aaaaaa;
+        font-size: 14px;
+      }
+      .status-box {
+        border: 1px solid #333333;
+        background-color: #000000;
+        padding: 16px;
+        margin-bottom: 24px;
+      }
+      .status-row {
+        margin: 4px 0;
+        font-size: 14px;
+      }
+      .status-active {
+        color: #00ff66;
+        font-weight: 600;
+      }
+      .status-inactive {
+        color: #888888;
+      }
+      form {
+        border: 1px solid #333333;
+        background-color: #000000;
+        padding: 20px;
+        margin-bottom: 24px;
+      }
+      .field {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        color: #dddddd;
+      }
+      select, input[type="email"], input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        background-color: #000000;
+        color: #ffffff;
+        border: 1px solid #555555;
+        font-size: 15px;
+      }
+      select:focus, input:focus {
+        outline: 1px solid #ffffff;
+        border-color: #ffffff;
+      }
+      button[type="submit"] {
+        background-color: #ffffff;
+        color: #000000;
+        border: 1px solid #ffffff;
+        padding: 10px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button[type="submit"]:hover {
+        background-color: #dddddd;
+      }
+      button[type="submit"]:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .feedback {
+        margin-top: 12px;
+        font-size: 14px;
+        min-height: 20px;
+      }
+      .feedback.error {
+        color: #ff5555;
+      }
+      .feedback.ok {
+        color: #00ff66;
+      }
+      .logs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #aaaaaa;
+      }
+      pre#logs {
+        margin: 0;
+        padding: 14px;
+        border: 1px solid #333333;
+        background-color: #000000;
+        color: #cccccc;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        height: 300px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tor Anti-Censorship Utility</h1>
+      <p class="subtitle">
+        Only one mode can run at a time. Applying a mode deactivates the other three.
+      </p>
+
+      <div class="status-box">
+        <div class="status-row">
+          Active Mode: <span id="activeMode" class="status-active">Loading...</span>
+        </div>
+        <div class="status-row">
+          Deactivated Modes: <span id="inactiveModes" class="status-inactive">-</span>
+        </div>
+        <div class="status-row">
+          Process State: <span id="processState">-</span>
+        </div>
+      </div>
+
+      <form id="configForm">
+        <div class="field">
+          <label for="mode">Operating Mode (Mutually Exclusive)</label>
+          <select id="mode" name="mode">
+            <option value="snowflake">Snowflake (WebRTC Proxy)</option>
+            <option value="obfs4">Obfs4 (Tor Pluggable Transport Bridge)</option>
+            <option value="middle_guard">Middle/Guard (Tor Non-Exit Relay)</option>
+            <option value="exit">Exit (Tor Exit Relay)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bandwidth">Bandwidth Limit</label>
+          <select id="bandwidth" name="bandwidth">
+            <option value="unlimited">Unlimited</option>
+            <option value="10MB">10 MB/s</option>
+            <option value="5MB">5 MB/s</option>
+            <option value="1MB">1 MB/s</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="exitPolicy">Exit Policy (Exit Mode Only)</label>
+          <select id="exitPolicy" name="exitPolicy">
+            <option value="reduced">Web &amp; DNS Only (80, 443, 53)</option>
+            <option value="standard">Standard Reduced Exit Policy</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="email">Operator Email Address (ContactInfo)</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="operator@example.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <button type="submit" id="applyBtn">Apply</button>
+        <div id="feedback" class="feedback"></div>
+      </form>
+
+      <div class="logs-header">
+        <span>Service Logs</span>
+        <span id="logModeLabel"></span>
+      </div>
+      <pre id="logs">Waiting for logs...</pre>
+    </main>
+
+    <script>
+      const MODE_LABELS = {
+        exit: "Exit",
+        middle_guard: "Middle/Guard",
+        obfs4: "Obfs4",
+        snowflake: "Snowflake",
+      };
+
+      const ALL_MODES = ["exit", "middle_guard", "obfs4", "snowflake"];
+
+      const form = document.getElementById("configForm");
+      const modeSelect = document.getElementById("mode");
+      const bandwidthSelect = document.getElementById("bandwidth");
+      const exitPolicySelect = document.getElementById("exitPolicy");
+      const emailInput = document.getElementById("email");
+      const applyBtn = document.getElementById("applyBtn");
+      const feedbackEl = document.getElementById("feedback");
+      const activeModeEl = document.getElementById("activeMode");
+      const inactiveModesEl = document.getElementById("inactiveModes");
+      const processStateEl = document.getElementById("processState");
+      const logsEl = document.getElementById("logs");
+      const logModeLabelEl = document.getElementById("logModeLabel");
+
+      function updateExitPolicyVisibility() {
+        const isExit = modeSelect.value === "exit";
+        exitPolicySelect.disabled = !isExit;
+      }
+
+      modeSelect.addEventListener("change", updateExitPolicyVisibility);
+
+      function renderStatus(data) {
+        const active = data.mode || "snowflake";
+        const inactive = ALL_MODES.filter((m) => m !== active).map((m) => MODE_LABELS[m]);
+        activeModeEl.textContent = MODE_LABELS[active] || active;
+        inactiveModesEl.textContent = inactive.join(", ");
+        processStateEl.textContent = data.running
+          ? "Running (PID " + data.pid + ")"
+          : "Stopped";
+        logModeLabelEl.textContent = MODE_LABELS[active] || active;
+      }
+
+      async function loadStatus(populateForm) {
+        try {
+          const res = await fetch("/api/status");
+          if (!res.ok) return;
+          const data = await res.json();
+          renderStatus(data);
+          if (populateForm) {
+            modeSelect.value = data.mode || "snowflake";
+            bandwidthSelect.value = data.bandwidth || "unlimited";
+            exitPolicySelect.value = data.exit_policy || "reduced";
+            emailInput.value = data.email || "";
+            updateExitPolicyVisibility();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function loadLogs() {
+        try {
+          const res = await fetch("/api/logs");
+          if (!res.ok) return;
+          const data = await res.json();
+          const atBottom =
+            logsEl.scrollTop + logsEl.clientHeight >= logsEl.scrollHeight - 20;
+          logsEl.textContent = data.logs || "No log output yet.";
+          if (atBottom) {
+            logsEl.scrollTop = logsEl.scrollHeight;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback";
+        applyBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/apply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode: modeSelect.value,
+              bandwidth: bandwidthSelect.value,
+              exit_policy: exitPolicySelect.value,
+              email: emailInput.value.trim(),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            feedbackEl.textContent = data.error || "Failed to apply configuration.";
+            feedbackEl.className = "feedback error";
+          } else {
+            feedbackEl.textContent =
+              "Applied " +
+              (MODE_LABELS[data.mode] || data.mode) +
+              " mode. Other modes deactivated.";
+            feedbackEl.className = "feedback ok";
+            renderStatus(data);
+            await loadLogs();
+          }
+        } catch (err) {
+          feedbackEl.textContent = "Network error while applying configuration.";
+          feedbackEl.className = "feedback error";
+        } finally {
+          applyBtn.disabled = false;
+        }
+      });
+
+      loadStatus(true);
+      loadLogs();
+      setInterval(() => loadStatus(false), 3000);
+      setInterval(loadLogs, 3000);
+    </script>
+  </body>
+</html>

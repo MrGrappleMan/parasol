@@ -1,0 +1,29 @@
+manifestVersion: 1.1
+id: Tor SuperNode
+category: networking
+name: Tor Anti-Censorship Utility
+version: "v2.15.4"
+tagline: Mutually exclusive Tor Exit, Middle/Guard, Obfs4, and Snowflake node
+description: >-
+  Run a multifunctional Tor anti-censorship node from your Umbrel. Choose a
+  single active operating mode—Exit Relay, Middle/Guard Relay, Obfs4 Bridge, or
+  Snowflake Proxy—from the web UI.
+
+
+  Only one mode runs at a time; selecting and applying a mode automatically
+  deactivates the other three.
+developer: The Tor Project, Inc.
+website: https://snowflake.torproject.org/
+dependencies: []
+repo: https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/-/tree/main
+support: https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/-/issues
+port: 3800
+path: ""
+deterministicPassword: false
+torOnly: false
+releaseNotes: >-
+  Converted into a multifunctional anti-censorship utility supporting mutually
+  exclusive Exit, Middle/Guard, Obfs4, and Snowflake modes with a plain black
+  web UI.
+submitter: Umbrel
+submission: https://github.com/getumbrel/umbrel/pull/1284

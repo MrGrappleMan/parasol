@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")"
+APP_DATA_DIR="${APP_DIR}/data"
+
+mkdir -p "${APP_DATA_DIR}/tor"
+
+if [[ ! -f "${APP_DATA_DIR}/config.json" ]]; then
+  cat >"${APP_DATA_DIR}/config.json" <<'EOF'
+{
+  "mode": "snowflake",
+  "email": "",
+  "bandwidth": "unlimited",
+  "exit_policy": "reduced"
+}
+EOF
+fi
