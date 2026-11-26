@@ -1,7 +1,7 @@
 manifestVersion: 1.1
-id: Tor SuperNode
+id: parasol-tor-supernode
 category: networking
-name: Tor Anti-Censorship Utility
+name: Tor SuperNode
 version: "v2.15.4"
 tagline: Mutually exclusive Tor Exit, Middle/Guard, Obfs4, and Snowflake node
 description: >-
