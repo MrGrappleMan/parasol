@@ -1,0 +1,25 @@
+manifestVersion: 1.1
+id: parasol-core
+category: networking
+name: parasol-core
+version: "1.0"
+tagline: Give your devices jobs to do when idle
+description: >-
+  Run multiple worker services to let your umbrelOS device work when idle.
+  This includes bandwidth sharing apps, blockchain verifiers and general P2P.
+  It prioritizes the range of services covered and minimal disk use. Wallets may not work.
+
+  No web UI is present, everything is done automatically.
+developer: MrGrappleMan
+website: https://github.com/MrGrappleMan/parasol
+dependencies: []
+repo: https://github.com/MrGrappleMan/parasol
+support: https://github.com/MrGrappleMan/parasol
+port: 443
+path: ""
+deterministicPassword: false
+torOnly: false
+releaseNotes: >-
+  Initial release.
+submitter: MrGrappleMan
+submission: https://github.com/MrGrappleMan/parasol

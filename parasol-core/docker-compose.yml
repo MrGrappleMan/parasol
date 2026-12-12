@@ -1,0 +1,30 @@
+name: parasol-core
+version: "3.7"
+
+services:
+  snowflake-proxy:
+    image: docker.io/thetorproject/snowflake-proxy:nightly
+    container_name: snowflake-proxy
+    restart: always
+    network_mode: host
+    labels:
+      - io.containers.autoupdate=image
+    command:
+      - -ephemeral-ports-range
+      - "30000:60000"
+      - -allow-non-tls-relay
+      - -allow-proxying-to-private-addresses
+      - -summary-interval
+      - 3h
+      - -metrics
+      - -poll-interval
+      - 2s
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_POLL_INTERVAL=1800
+      - WATCHTOWER_CLEANUP=true
